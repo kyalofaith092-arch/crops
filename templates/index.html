@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CropDoc</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Crop problem assistant</p>
+        <h1>CropDoc</h1>
+        <p>Describe what you see. CropDoc compares symptoms against a crop knowledge base.</p>
+      </div>
+      <a class="history-link" href="#recent">Recent diagnoses</a>
+    </header>
+
+    <section class="chat-card" aria-labelledby="diagnosis-heading">
+      <h2 id="diagnosis-heading">Describe the problem</h2>
+      <form id="diagnosis-form">
+        <label for="crop">Crop</label>
+        <select id="crop" name="crop">
+          <option value="">Detect automatically</option>
+          {% for crop in crops %}
+          <option value="{{ crop }}">{{ crop|title }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="problem">What symptoms do you notice?</label>
+        <textarea id="problem" name="problem" rows="5" minlength="3" required
+          placeholder="Example: My tomato leaves have dark water-soaked patches and white mold"></textarea>
+        <button type="submit" id="submit-button">Diagnose problem</button>
+      </form>
+      <div id="response" class="response" aria-live="polite"></div>
+    </section>
+
+    <section id="recent" class="recent-card">
+      <h2>Recent diagnoses</h2>
+      {% if recent %}
+      <div class="recent-list">
+        {% for item in recent %}
+        <article>
+          <strong>{{ item.diagnosis_name or "Unmatched" }}</strong>
+          {% if item.detected_crop %}<span>{{ item.detected_crop|title }}</span>{% endif %}
+          <p>{{ item.question }}</p>
+          <small>{{ item.created_at.strftime("%d %b %Y, %H:%M") }}</small>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">No diagnoses yet.</p>
+      {% endif %}
+    </section>
+
+    <footer>
+      CropDoc is a screening tool, not a replacement for laboratory diagnosis or an agricultural extension officer.
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
